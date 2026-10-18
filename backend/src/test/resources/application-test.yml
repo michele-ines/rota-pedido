@@ -5,4 +5,4 @@ spring:
     password: test-only
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate

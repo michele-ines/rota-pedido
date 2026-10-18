@@ -64,3 +64,12 @@ node scripts/audit-maven.mjs backend/target/runtime-dependencies.txt
 ```
 
 Java 21 e Node.js 22 são necessários. A consulta OSV envia somente nomes e versões públicas das dependências. Uma falha de rede impede concluir a auditoria; não equivale a resultado limpo.
+
+
+## Fase 2 — autenticação (18/10/2026)
+
+Cadastro, login, consulta da sessão e logout implementados. Os 24 testes Java passaram, incluindo fluxo completo por HTTP real, rotação de sessão e CSRF, cookies, rejeição de acesso anônimo, hash BCrypt, duplicidade de e-mail, validação e limitação de tentativas. Não foi necessário alterar a interface nesta fase; seus testes anteriores permanecem referentes à tela provisória.
+
+Flyway passou a gerenciar o esquema, com validação do Hibernate também nos testes. A nova dependência indireta de Jackson 2 foi atualizada para o BOM 2.21.8. A consulta OSV dos 89 pacotes Maven de execução não retornou alertas conhecidos após a atualização. Jackson 3 e Tomcat permanecem nas versões verificadas anteriormente.
+
+O fluxo de sessão foi validado também por um cliente HTTP contra o servidor real: cadastro, login, leitura de usuário, rejeição de CSRF antigo, logout e bloqueio do cookie antigo. As limitações do limitador e o contrato estão em authentication.md. As telas de acesso e os pedidos ainda não estão implementados.

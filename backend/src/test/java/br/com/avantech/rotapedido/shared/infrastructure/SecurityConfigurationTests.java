@@ -53,8 +53,8 @@ class SecurityConfigurationTests {
     }
 
     @Test
-    void doesNotOpenRoutesEvenWhenCsrfIsValid() throws Exception {
-        mvc.perform(post("/api/orders").with(user("test-only")).with(csrf()))
+    void doesNotOpenNonApiRoutesEvenWhenCsrfIsValid() throws Exception {
+        mvc.perform(post("/h2-console").with(user("test-only")).with(csrf()))
                 .andExpect(status().isForbidden());
     }
 

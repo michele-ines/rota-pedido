@@ -4,7 +4,7 @@ Mini rastreador de pedidos de delivery para o desafio técnico com entrega em **
 
 ## Estado atual
 
-**Fase 1: estrutura inicial.** Autenticação, API de pedidos e interface funcional serão implementadas nas próximas fases. Uma configuração explícita de segurança bloqueia todas as rotas da API enquanto o fluxo de autenticação é construído, sem usuário padrão de desenvolvimento.
+**Fase 2: autenticação no back-end.** Cadastro, login, consulta da sessão e logout implementados com H2, BCrypt, CSRF e testes. A interface ainda é provisória; a API de pedidos e a integração das telas serão implementadas nas próximas fases.
 
 ## Tecnologias
 
@@ -12,7 +12,7 @@ Mini rastreador de pedidos de delivery para o desafio técnico com entrega em **
 - H2 persistido em arquivo (banco relacional similar ao SQLite).
 - React, TypeScript estrito e Vite.
 - Oxlint, Biome (CSS), Prettier, Vitest, Testing Library e Playwright/axe-core no front-end.
-- JUnit e Spring Boot Test no back-end; Spotless para formatação Java e avisos de compilação tratados como falha.
+- Flyway para migrações; JUnit e Spring Boot Test no back-end; Spotless para formatação Java e avisos de compilação tratados como falha.
 
 As versões exatas ficam registradas no `backend/pom.xml` e em `frontend/package-lock.json`.
 
@@ -63,7 +63,7 @@ cd backend
 
 Para formatar: `npm run format` no front-end e `.\mvnw.cmd spotless:apply` no back-end.
 
-A base possui 5 testes de componentes/interação, 6 testes de navegador e 11 testes Java, incluindo proteção de rotas, CSRF e cabeçalhos. A CI repetirá essas verificações e auditorias de dependências quando o repositório for publicado. Ainda não há testes de autenticação ou pedidos porque esses fluxos não foram implementados.
+A base possui 5 testes de componentes/interação, 6 testes de navegador e 24 testes Java, incluindo autenticação, proteção de rotas, CSRF, cookies reais e cabeçalhos. A CI repetirá essas verificações e auditorias de dependências quando o repositório for publicado. Os pedidos ainda não foram implementados.
 
 As decisões sobre Clean Architecture estão em `docs/architecture.md`. O Design System inicial está em `docs/design-system.md`; evidências, comandos de auditoria e limites da revisão estão em `docs/quality-review.md`.
 
@@ -72,8 +72,8 @@ As decisões sobre Clean Architecture estão em `docs/architecture.md`. O Design
 - Senhas de banco, arquivos de ambiente, chaves e bancos locais são ignorados pelo Git.
 - Console H2 desativado, detalhes internos de erro ocultos e sessão com cookie HttpOnly, SameSite e Secure por padrão.
 - Não colocar segredos em variáveis `VITE_*`: elas são públicas no navegador.
-- Autenticação planejada com sessão no servidor e cookie HttpOnly, hash BCrypt, proteção CSRF e logout com invalidação da sessão. Nenhuma credencial de autenticação será armazenada no localStorage.
-- Validação de entrada, autorização, respostas de erro e testes de acesso indevido serão implementados nas fases de autenticação e pedidos.
+- Autenticação com sessão no servidor e cookie HttpOnly, hash BCrypt (custo 12), proteção CSRF e logout com invalidação da sessão. Nenhuma credencial de autenticação será armazenada no localStorage.
+- Cadastro e login validam as entradas, limitam tentativas e não retornam senhas ou hashes. O contrato e o fluxo CSRF estão em `docs/authentication.md`. As regras de pedidos serão implementadas na próxima fase.
 - Dados de clientes (nome e endereço) não devem aparecer em logs. Usar dados fictícios na avaliação.
 - A política de conteúdo do front-end está aplicada ao preview. Em produção, o servidor dos arquivos estáticos deve repetir esses cabeçalhos; o Vite preview não deve ser exposto como servidor de produção.
 - Dependências de execução Java foram consultadas no OSV, com correções transitivas documentadas no POM. O comando de auditoria está em `docs/quality-review.md`.
