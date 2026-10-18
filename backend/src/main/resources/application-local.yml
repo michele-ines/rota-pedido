@@ -1,0 +1,6 @@
+# Only for development on localhost over HTTP.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

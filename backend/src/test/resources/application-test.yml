@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:rota-pedido-test;DB_CLOSE_DELAY=-1
+    username: sa
+    password: test-only
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
