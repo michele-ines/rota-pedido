@@ -1,0 +1,31 @@
+# Local dependencies, builds and tools
+node_modules/
+dist/
+target/
+work/
+coverage/
+.idea/
+.vscode/
+*.log
+*.tsbuildinfo
+
+# Secrets and local databases
+.env
+.env.*
+!.env.example
+data/
+*.mv.db
+*.trace.db
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+# Browser QA artifacts
+playwright-report/
+test-results/
+.playwright-cli/
+output/
