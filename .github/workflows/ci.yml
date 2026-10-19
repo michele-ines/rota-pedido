@@ -1,14 +1,11 @@
 name: Quality checks
-
 on:
   push:
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
-  backend:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,26 +15,17 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - name: Verify Java formatting, tests and build
-        working-directory: backend
-        run: bash mvnw --batch-mode --no-transfer-progress verify
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Audit runtime Maven dependencies
-        run: |
-          bash backend/mvnw -B -ntp -f backend/pom.xml dependency:list -DincludeScope=runtime -DoutputFile=target/runtime-dependencies.txt
-          node scripts/audit-maven.mjs backend/target/runtime-dependencies.txt
-
-  frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Verify backend
+        run: bash backend/mvnw -B -ntp -f backend/pom.xml verify
+      - name: Audit Maven dependencies
+        run: |
+          bash backend/mvnw -B -ntp -f backend/pom.xml dependency:list -DincludeScope=runtime -DoutputFile=target/runtime-dependencies.txt
+          node scripts/audit-maven.mjs backend/target/runtime-dependencies.txt
       - run: npm ci
         working-directory: frontend
       - run: npm run check

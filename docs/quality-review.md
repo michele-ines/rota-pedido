@@ -73,3 +73,19 @@ Cadastro, login, consulta da sessão e logout implementados. Os 24 testes Java p
 Flyway passou a gerenciar o esquema, com validação do Hibernate também nos testes. A nova dependência indireta de Jackson 2 foi atualizada para o BOM 2.21.8. A consulta OSV dos 89 pacotes Maven de execução não retornou alertas conhecidos após a atualização. Jackson 3 e Tomcat permanecem nas versões verificadas anteriormente.
 
 O fluxo de sessão foi validado também por um cliente HTTP contra o servidor real: cadastro, login, leitura de usuário, rejeição de CSRF antigo, logout e bloqueio do cookie antigo. As limitações do limitador e o contrato estão em authentication.md. As telas de acesso e os pedidos ainda não estão implementados.
+
+
+## Conclusão das fases 3 e 4 — 18/10/2026
+
+API de pedidos e interface integrada concluídas. A revisão final passou em:
+
+- 31 testes Java: autenticação, criação/consulta/listagem, matriz de transições, cancelamento, versão desatualizada, validação e proteção de rotas/CSRF.
+- 14 testes React/TypeScript: sessão, entrada/saída, indisponibilidade, contrato de cadastro/login, estados de botão e rejeição de respostas externas malformadas.
+- 4 testes Playwright em Chromium desktop e celular, cada cenário cobrindo várias etapas reais contra uma API isolada: cadastro, pedidos com múltiplos itens, remoção/adição de itens, entrega, cancelamento, filtros, falha da API, sessão expirada e logout.
+- axe-core nas telas de acesso, criação e listagem, sem violações retornadas nos critérios selecionados.
+- Refluxo da tela de acesso entre 320 e 1440 pixels e com texto a 200%; capturas de acesso e pedidos inspecionadas em computador e celular.
+- Lint TS/JSX/CSS, formatação e compilação aprovados. Quantidades fracionárias são rejeitadas no servidor, evitando truncamento silencioso.
+- npm audit sem alertas conhecidos; OSV sem alertas nos 89 pacotes Maven de execução.
+- Segredos, bancos e artefatos de teste permanecem ignorados pelo Git. A revisão não inclui publicação, infraestrutura de produção, pentest ou certificação WCAG.
+
+A CI agora testa os dois lados no mesmo job e inicia uma API de testes em memória para o navegador. Os limites descritos anteriormente continuam válidos; atualização em tempo real, paginação, recuperação de senha e multiempresa não fazem parte do desafio.
