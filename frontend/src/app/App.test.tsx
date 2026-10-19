@@ -1,38 +1,58 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../shared/application/ApiError'
+import { auth, orders } from './services'
 import App from './App'
 
-describe('Página inicial', () => {
-  it('abre e fecha as etapas pelo controle acessível', async () => {
-    const user = userEvent.setup()
+vi.mock('./services', () => ({
+  auth: { me: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn() },
+  orders: { list: vi.fn() },
+}))
+beforeEach(() => {
+  vi.mocked(auth.me).mockRejectedValue(new ApiError(401, 'Entre novamente.'))
+  vi.mocked(orders.list).mockResolvedValue([])
+})
+describe('Sessão e acesso', () => {
+  it('mostra acesso sem expor pedidos para visitantes', async () => {
     render(<App />)
-    const control = screen.getByRole('button', { name: 'Ver próximas etapas' })
-    const region = document.getElementById('proximas-etapas')
-
-    expect(control).toHaveAttribute('aria-expanded', 'false')
-    expect(region).not.toBeVisible()
-    await user.click(control)
-    expect(control).toHaveAttribute('aria-expanded', 'true')
-    expect(region).toBeVisible()
-    expect(screen.getByRole('list')).toBeVisible()
-    await user.click(control)
-    expect(control).toHaveAttribute('aria-expanded', 'false')
-    expect(region).not.toBeVisible()
-  })
-
-  it('permite abrir as etapas com o teclado', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await user.tab()
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Pular para o conteúdo' }),
-    ).toHaveFocus()
-    await user.tab()
-    expect(screen.getByRole('button')).toHaveFocus()
-    await user.keyboard('{Enter}')
-    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
-    await user.keyboard(' ')
-    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
+      screen.queryByRole('button', { name: 'Novo pedido' }),
+    ).not.toBeInTheDocument()
+    expect(orders.list).not.toHaveBeenCalled()
+  })
+  it('mostra erro e permite tentar novamente quando o servidor está indisponível', async () => {
+    vi.mocked(auth.me).mockRejectedValueOnce(
+      new Error('Servidor indisponível.'),
+    )
+    const user = userEvent.setup()
+    render(<App />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Servidor indisponível.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
+  })
+  it('entra, mostra a lista vazia e encerra a sessão', async () => {
+    const user = userEvent.setup()
+    vi.mocked(auth.login).mockResolvedValue({
+      id: 'user-1',
+      name: 'Ana Silva',
+      email: 'ana@example.com',
+    })
+    vi.mocked(auth.logout).mockResolvedValue()
+    render(<App />)
+    await screen.findByLabelText('E-mail')
+    await user.type(screen.getByLabelText('E-mail'), 'ana@example.com')
+    await user.type(screen.getByLabelText('Senha'), 'Senha de teste 123!')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Tudo pronto para o primeiro pedido',
+      }),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Sair' }))
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
   })
 })

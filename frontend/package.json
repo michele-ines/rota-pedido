@@ -19,6 +19,7 @@
     "audit": "npm audit --audit-level=moderate"
   },
   "dependencies": {
+    "lucide-react": "^1.59.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

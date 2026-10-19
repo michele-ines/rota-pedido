@@ -1,16 +1,13 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 import styles from './Button.module.css'
 
 type ButtonState =
   | { loading: true; loadingLabel: string }
   | { loading?: false; loadingLabel?: never }
 
-export type ButtonProps = Omit<
-  ComponentPropsWithoutRef<'button'>,
-  'aria-busy'
-> &
+export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'aria-busy'> &
   ButtonState & {
-    variant?: 'primary' | 'secondary'
+    variant?: 'primary' | 'secondary' | 'danger'
   }
 
 export function Button({
