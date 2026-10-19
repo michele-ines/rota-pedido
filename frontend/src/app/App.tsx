@@ -78,7 +78,9 @@ export default function App() {
           <span className={styles['brand-mark']}>
             <PackageCheck size={23} aria-hidden="true" />
           </span>
-          RotaPedido<span aria-hidden="true">.</span>
+          <span className={styles['brand-name']}>
+            RotaPedido<span aria-hidden="true">.</span>
+          </span>
         </span>
         {session.state === 'authenticated' ? (
           <div className={styles['user-menu']}>

@@ -351,12 +351,15 @@
 }
 
 .brand {
+  min-inline-size: 0;
+  max-inline-size: 100%;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   font-size: 1.35rem;
 }
 .brand .brand-mark {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   inline-size: 2.4rem;
@@ -588,4 +591,9 @@
   .filters {
     padding: 1rem;
   }
+}
+
+.brand-name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }

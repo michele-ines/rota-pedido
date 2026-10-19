@@ -42,16 +42,34 @@ test('acesso: teclado, responsividade, contraste e preferências', async ({
     ).toBe(true)
   }
   await page.setViewportSize({ width: 320, height: 900 })
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '200%'
+  // Keep the platform font and exercise a fallback as well.
+  for (const fontFamily of ['', 'Arial, sans-serif']) {
+    await page.evaluate((font) => {
+      document.documentElement.style.fontSize = '200%'
+      document.documentElement.style.fontFamily = font
+    }, fontFamily)
+    const layout = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      overflowing: [...document.querySelectorAll('body *')]
+        .filter(
+          (element) =>
+            element.getBoundingClientRect().right >
+            document.documentElement.clientWidth + 1,
+        )
+        .map((element) => ({
+          tag: element.tagName,
+          className: element.getAttribute('class'),
+        })),
+    }))
+    expect(layout.scrollWidth, JSON.stringify(layout)).toBeLessThanOrEqual(
+      layout.width,
+    )
+  }
+  await page.screenshot({
+    path: '../output/playwright/zoom-' + info.project.name + '.png',
+    fullPage: true,
   })
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth,
-    ),
-  ).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
   await expect(
     page.getByRole('button', { name: 'Entrar', exact: true }),
