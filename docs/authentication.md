@@ -10,7 +10,7 @@
 | GET | /api/auth/me | Autenticado | 200 com usuário atual |
 | POST | /api/auth/logout | Com CSRF | 204 e sessão invalidada |
 
-Cadastro recebe JSON com name, email e password. Login recebe email e password. Nenhuma resposta contém senha ou hash. Cadastro não inicia login automaticamente.
+Cadastro recebe JSON com name, email e password. Login recebe email e password. Nenhuma resposta contém senha ou hash. O endpoint de cadastro não inicia login automaticamente; a aplicação React chama login em seguida para iniciar a sessão.
 
 ## Fluxo do navegador
 
@@ -46,6 +46,6 @@ BCrypt com custo 12, cookies HttpOnly/SameSite=Lax e Secure por padrão, sessão
 
 Limite por IP: 10 tentativas de login e 5 cadastros por minuto, incluindo solicitações com dados inválidos após a verificação CSRF. Requisições sem CSRF válido não consomem a cota de login de um usuário. A resposta 429 inclui Retry-After de 60 segundos. O limitador não confia em X-Forwarded-For, mantém no máximo 10 mil chaves ativas e é local a uma instância. Para múltiplas instâncias, o controle precisaria ser compartilhado e o proxy explicitamente configurado.
 
-Sessões são mantidas em memória e expiram ao reiniciar o servidor; usuários permanecem no banco em arquivo. Somente os endpoints de autenticação necessários são públicos; outras rotas /api exigem sessão. Pedidos serão implementados na próxima fase.
+Sessões são mantidas em memória e expiram ao reiniciar o servidor; usuários permanecem no banco em arquivo. Somente os endpoints de autenticação necessários são públicos; outras rotas /api exigem sessão. Os endpoints de pedidos estão implementados e descritos em [pedidos](orders.md).
 
 Referências de implementação: [persistência de autenticação no Spring Security](https://docs.spring.io/spring-security/reference/7.0/servlet/authentication/session-management.html), [CSRF para SPAs](https://docs.spring.io/spring-security/reference/7.0/servlet/exploits/csrf.html) e [logout](https://docs.spring.io/spring-security/reference/7.0/servlet/authentication/logout.html).

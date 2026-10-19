@@ -1,44 +1,46 @@
 # Arquitetura e decisões
 
-## Escopo
+## Escopo implementado
 
-Uma API e uma aplicação React no mesmo repositório. Não usaremos microfrontends: há poucas telas, uma equipe e um ciclo de publicação. Aplicações independentes acrescentariam manutenção sem benefício proporcional.
+Uma API REST Java e uma aplicação React no mesmo repositório. Autenticação e pedidos estão concluídos. O frontend é uma aplicação modular; microfrontends acrescentariam ciclos de publicação e manutenção desproporcionais às poucas telas e ao tamanho do desafio.
 
-## Back-end: Clean Architecture por funcionalidade
+## Backend: Clean Architecture por funcionalidade
 
-Cada funcionalidade (auth e order) terá camadas conforme necessário:
+As funcionalidades auth e order possuem estas camadas:
 
 - domain: modelos e regras sem dependência de Spring ou JPA.
 - application: casos de uso e contratos de persistência.
-- infrastructure: adaptadores de banco, JPA e segurança.
-- presentation: controllers, requests e responses.
-- shared: apenas configuração e tratamento comum de erros.
+- infrastructure: adaptadores JPA, configuração de dependências e segurança.
+- presentation: controllers, validação dos requests e respostas HTTP.
+- shared: configurações comuns de segurança e tratamento de erros.
 
-As dependências apontam para dentro: apresentação e infraestrutura usam aplicação, que usa domínio. Entidades JPA e detalhes HTTP não serão expostos como modelos de domínio. Interfaces serão criadas para fronteiras reais, especialmente persistência, sem uma interface para cada classe.
+Apresentação e infraestrutura dependem da aplicação e do domínio. Entidades JPA não são expostas como entidades de domínio. Interfaces representam fronteiras reais, especialmente repositórios; não há uma interface para cada classe.
 
-As pastas serão criadas com suas implementações. Transições de status pertencem ao domínio; transações delimitam casos de uso. Migrações versionadas definirão o esquema, com ddl-auto=validate fora dos testes.
+OrderService coordena criação, listagem, consulta e atualização, com relógio injetado. As transições pertencem ao domínio; os adaptadores de persistência delimitam transações e usam versionamento otimista para detectar concorrência. Flyway mantém as migrações V1 (usuários) e V2 (pedidos/itens); Hibernate valida o esquema. H2 em arquivo mantém os dados localmente. A consulta não usa Open Session in View.
 
-## Front-end: Clean Architecture por funcionalidade
+## Frontend: Clean Architecture por funcionalidade
 
-Cada módulo (features/auth e features/orders) separará:
+features/auth e features/orders separam:
 
-- domain: modelos, tipos e regras em TypeScript puro, sem React ou fetch.
-- application: casos de uso e contratos de acesso à API.
-- infrastructure: adaptadores HTTP e validação dos dados recebidos.
-- presentation: componentes, formulários e hooks React.
+- domain: modelos, uniões de status e contratos em TypeScript puro, sem React ou fetch.
+- application: casos de uso que recebem os contratos de acesso aos dados.
+- infrastructure: adaptadores HTTP e validação dos dados externos em execução.
+- presentation: telas, componentes, formulários e estados de interface React.
 
-A pasta app contém a composição e a inicialização da aplicação. Dependências concretas serão conectadas nessa borda; casos de uso receberão os contratos de que precisam. shared conterá apenas elementos compartilhados. As camadas internas não importam React nem implementações HTTP. O servidor sempre verifica autorização.
+app/services.ts conecta HttpClient, adaptadores e casos de uso. app/App.tsx compõe a navegação entre acesso e painel conforme a sessão. shared concentra componentes reutilizáveis, estilos, o erro de API e a implementação HTTP comum. As camadas internas não importam React nem implementações HTTP.
 
-As camadas serão criadas junto com o código real das próximas fases, evitando pastas e abstrações sem uso. O front-end continuará sendo uma única aplicação com módulos independentes por funcionalidade.
+TypeScript usa strict, noUncheckedIndexedAccess e exactOptionalPropertyTypes. Os modelos usam Readonly e os status são uniões de literais; dados recebidos como unknown são verificados antes do uso. Estado de sessão e props de carregamento usam uniões discriminadas. Não há biblioteca global de estado: o estado local dos componentes atende ao escopo.
 
-TypeScript com strict, noUncheckedIndexedAccess e exactOptionalPropertyTypes. Status serão uniões de literais. Tipos TypeScript não validam respostas externas em execução: os dados precisam de validação na fronteira HTTP.
+## Fluxo entre as camadas
 
-## Segurança planejada
+No cadastro, o frontend chama o endpoint de registro e depois faz login explicitamente. O painel obtém a lista autenticada; a busca e os filtros operam sobre essa lista em memória. Criação e atualização passam por casos de uso, adaptadores HTTP, controllers e domínio, chegando ao banco pelos repositórios. Atualizações enviam a versão recebida da API para evitar sobrescrita concorrente.
 
-Sessão no servidor e cookie HttpOnly, proteção CSRF, hash BCrypt, validação de entrada, limites de tamanho e erros sem detalhes internos. Nenhum token no localStorage. Cookies Secure por padrão, com perfil local explícito para desenvolvimento em HTTP. Produção exige HTTPS e configuração do proxy e das origens permitidas.
+## Segurança implementada e limites
 
-A listagem e consulta serão acessíveis aos usuários autenticados, conforme o requisito de listar todos os pedidos. Dados pessoais não serão registrados em logs.
+Sessão no servidor com rotação no login, cookie HttpOnly/SameSite e Secure por padrão, CSRF, BCrypt, validação, limitação de tentativas e erros sem valores sensíveis. Nenhuma credencial é persistida no localStorage. O perfil local permite HTTP; publicação exige HTTPS e revisão da infraestrutura. O cliente não substitui autorização no servidor.
 
-## Verificação por fase
+Todos os usuários autenticados são operadores do mesmo delivery e compartilham os pedidos. Não há isolamento multiempresa. Sessões e limitação de tentativas são locais ao processo. A API lista todos os pedidos; paginação, notificações, recuperação de senha e atualização em tempo real ficam fora do escopo.
 
-Fase 1 verifica inicialização, compilação, lint e formatação. Testes de comportamento acompanharão os casos de uso: autenticação, proteção das rotas, criação e consulta, transições de status e tratamento de falhas. O esqueleto não representa uma revisão de segurança concluída.
+## Verificação
+
+Os testes cobrem domínio, API autenticada, respostas externas, estados da interface e fluxos reais no navegador. A CI verifica os dois lados em cada push e pull request. Consulte [qualidade](quality-review.md), [frontend](frontend.md) e [backend](backend.md) para ferramentas e evidências.

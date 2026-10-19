@@ -1,4 +1,4 @@
-# Design System inicial
+# Design System
 
 ## Objetivo e alcance
 
@@ -27,7 +27,7 @@ Títulos e parágrafos não recebem aparência global. Usar CSS Modules para evi
 
 ## Acessibilidade verificada nesta etapa
 
-Página com header, main e footer, um h1, idioma pt-BR e link para pular ao conteúdo. A expansão das próximas etapas usa botão nativo com aria-expanded e aria-controls. Teclado, foco, contraste automatizado, texto ampliado, movimento reduzido e cores forçadas estão cobertos nos testes de navegador.
+Página com header, main e footer, um h1, idioma pt-BR e link para pular ao conteúdo. A abertura do formulário de criação usa botão nativo com aria-expanded e aria-controls. Teclado, foco, contraste automatizado, texto ampliado, movimento reduzido e cores forçadas estão cobertos nos testes de navegador.
 
 As referências são WCAG 2.2, especialmente refluxo, teclado, contraste e foco. A verificação automatizada não substitui avaliação com leitores de tela nem representa certificação de conformidade.
 
@@ -41,4 +41,4 @@ Cadastro/login com rótulos e autocomplete; restauração de sessão com recuper
 
 Resumo com quatro botões de filtro e aria-pressed; a contagem usa os pedidos carregados, sem simular indicadores. Busca tolera acentos e espaços externos. Os cartões mostram ícones Lucide, texto de status e etapas com aria-current. PasswordField permite mostrar/ocultar a senha sem enviar o formulário.
 
-Animações de entrada duram 320 ms; respostas de interação usam 160 ms. A preferência de movimento reduzido desativa entradas, transições e deslocamentos no hover. O resumo usa quatro colunas no desktop e duas compactas no celular. Bordas de controles usam token próprio para distinção visual.
+Animações de entrada usam apenas deslocamento, sem transparência para preservar o contraste, e duram 320 ms; respostas de interação usam 160 ms. A preferência de movimento reduzido desativa entradas, transições e deslocamentos no hover. O resumo usa quatro colunas no desktop e duas compactas no celular. Bordas de controles usam token próprio para distinção visual.

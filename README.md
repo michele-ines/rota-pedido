@@ -12,6 +12,18 @@ Mini rastreador de pedidos de delivery em **Java + Spring Boot e React + TypeScr
 - H2 em arquivo, com esquema versionado pelo Flyway.
 - Interface responsiva com Design System local, foco visível, teclado e estados de erro/carregamento/vazio.
 
+## Tecnologias
+
+| Área | Tecnologias |
+| --- | --- |
+| Frontend | React 19, TypeScript 6, Vite 8, CSS Modules, Lucide React |
+| Backend | Java 21, Spring Boot 4.0.8, Spring Web MVC, Spring Security, Bean Validation |
+| Persistência | Spring Data JPA/Hibernate, H2 em arquivo e Flyway |
+| Testes | JUnit/Spring Test, Vitest/Testing Library, Playwright e axe-core |
+| Qualidade | Oxlint, Biome, Prettier, Spotless, npm audit, OSV e GitHub Actions |
+
+Detalhes de implementação e ferramentas: [frontend](docs/frontend.md) e [backend](docs/backend.md). Versões declaradas no pom.xml/package.json e versões npm instaladas no package-lock.json.
+
 ## Requisitos
 
 - JDK 21, com JAVA_HOME configurado.
@@ -74,6 +86,8 @@ A consulta envia somente nomes e versões públicas ao OSV; não envia código o
 
 ## Arquitetura e contratos
 
+- [Frontend](docs/frontend.md): tecnologias, interface, acessibilidade e comunicação HTTP.
+- [Backend](docs/backend.md): tecnologias, persistência, configuração e segurança.
 - [Arquitetura](docs/architecture.md): Clean Architecture por funcionalidade nos dois lados.
 - [Autenticação](docs/authentication.md): endpoints, sessão, CSRF e limites.
 - [Pedidos](docs/orders.md): payloads, transições e controle de versão.
@@ -90,6 +104,6 @@ Todos os usuários autenticados podem consultar e atualizar todos os pedidos: o 
 
 O limitador de autenticação é local a uma instância. Para produção, configure HTTPS, limites de requisição e origens/proxy confiáveis; o servidor que entrega os arquivos estáticos deve aplicar a CSP e os demais cabeçalhos definidos no preview. Vite preview é destinado à validação local, não à hospedagem de produção. A revisão não substitui pentest nem testes com leitores de tela e dispositivos físicos.
 
-Dados, ferramentas locais, segredos e relatórios gerados são ignorados pelo Git. O envio ao GitHub será feito somente mediante solicitação.
+Dados, ferramentas locais, segredos e relatórios gerados são ignorados pelo Git. O projeto está versionado em repositório privado; a aplicação não foi publicada em hospedagem externa.
 
 Prazo do desafio: **21/10/2026 às 23h59 (Brasília)**. A entrega inclui este repositório e o resultado do teste de personalidade.
